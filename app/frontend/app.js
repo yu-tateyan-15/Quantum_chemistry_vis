@@ -179,8 +179,17 @@ async function refreshAo() {
       xs: radial.map((point) => point.r),
       ys: radialValues.map((value) => value / radialScale),
       color: "#007d7b",
-      xLabel: "r / a0",
-      yLabel: "R_nl(r) / max|R_nl|",
+      xLabelParts: [
+        { text: "r / a" },
+        { text: "0", sub: true },
+      ],
+      yLabelParts: [
+        { text: "R" },
+        { text: "nl", sub: true },
+        { text: "(r) / max|R" },
+        { text: "nl", sub: true },
+        { text: "|" },
+      ],
       xDomain: RADIAL_X_DOMAIN,
       yDomain: NORMALIZED_Y_DOMAIN,
     });
@@ -253,7 +262,7 @@ function project(point, width, height) {
   };
 }
 
-function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel, xDomain, yDomain }) {
+function drawLinePlot({ ctx, canvas, xs, ys, color, xLabelParts, yLabelParts, xDomain, yDomain }) {
   resizeCanvas(canvas, ctx);
   const width = canvas.width;
   const height = canvas.height;
@@ -298,16 +307,27 @@ function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel, xDomain, yDo
 
   ctx.fillStyle = "#17201d";
   ctx.font = "12px Georgia";
-  ctx.fillText(xLabel, width - padRight - 52, height - 10);
+  drawMathLabel(ctx, xLabelParts, width - padRight - 62, height - 10);
   ctx.save();
   ctx.translate(14, padTop + 82);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillText(yLabel, 0, 0);
+  drawMathLabel(ctx, yLabelParts, 0, 0);
   ctx.restore();
   ctx.fillText(minX.toFixed(1), padLeft - 10, height - 10);
   ctx.fillText(maxX.toFixed(1), width - padRight - 28, height - 10);
   ctx.fillText(maxY.toFixed(1), padLeft + 4, padTop + 10);
   ctx.fillText(minY.toFixed(1), padLeft + 4, height - padBottom - 4);
+}
+
+function drawMathLabel(ctx, parts, x, y) {
+  let cursor = x;
+  for (const part of parts) {
+    ctx.font = part.sub || part.sup ? "10px Georgia" : "12px Georgia";
+    const yOffset = part.sub ? 5 : part.sup ? -6 : 0;
+    ctx.fillText(part.text, cursor, y + yOffset);
+    cursor += ctx.measureText(part.text).width;
+  }
+  ctx.font = "12px Georgia";
 }
 
 function drawAngularPlot(l, m) {
