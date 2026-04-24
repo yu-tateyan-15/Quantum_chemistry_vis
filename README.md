@@ -1,13 +1,13 @@
 # Quantum Orbital Lab
 
-Lecture-oriented UI and scientific core for exploring atomic orbitals, simple
-linear-combination models, and Huckel molecular orbitals.
+Lecture-oriented UI and scientific core for exploring hydrogenic atomic
+orbitals and one- or two-electron teaching displays.
 
 ## Current scope
 
 This first implementation intentionally avoids installing packages into global
 or shared environments. It runs from this repository with the system Python and
-the NumPy already available on the machine.
+the Python standard library.
 
 Included:
 
@@ -16,12 +16,11 @@ Included:
 - quantum number validation and node counts
 - radial function samples
 - 3D orbital point-cloud visualization
-- two-center 1s LCAO visualization
-- simple Huckel pi-chain eigenproblem
 - static browser UI served by a local Python server
 
 Not included yet:
 
+- LCAO or Huckel modules
 - live PySCF/Psi4 calculations
 - production DFT functionals
 - TypeScript/Vite build pipeline
@@ -77,28 +76,6 @@ Implemented in:
 
 The UI displays the one-electron density for an independent closed-shell pair.
 It does not display the full six-dimensional two-electron wavefunction.
-
-### LCAO
-
-```text
-psi = c_A chi_A + c_B chi_B
-```
-
-Implemented in:
-
-- `qm_orbitals.lcao.diatomic_lcao_value`
-
-### Huckel
-
-```text
-H_ii = alpha
-H_ij = beta when atoms i and j are adjacent
-H c_k = E_k c_k
-```
-
-Implemented in:
-
-- `qm_orbitals.huckel.solve_huckel`
 
 ## Environment policy
 

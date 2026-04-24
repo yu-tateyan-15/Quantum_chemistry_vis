@@ -176,9 +176,9 @@ def orbital_point_cloud(
     m: int,
     z_eff: float = 1.0,
     electron_count: int = 1,
-    grid_size: int = 25,
+    grid_size: int = 31,
     threshold_fraction: float = 0.20,
-    max_points: int = 2200,
+    max_points: int = 5200,
 ) -> dict[str, object]:
     """Sample an orbital on a Cartesian grid and keep high-amplitude points."""
 
@@ -186,12 +186,12 @@ def orbital_point_cloud(
     qn.validate()
     if electron_count not in (1, 2):
         raise ValueError("electron_count must be 1 or 2")
-    if grid_size < 9 or grid_size > 45:
-        raise ValueError("grid_size must be between 9 and 45")
+    if grid_size < 9 or grid_size > 55:
+        raise ValueError("grid_size must be between 9 and 55")
     if threshold_fraction < 0.0 or threshold_fraction > 0.95:
         raise ValueError("threshold_fraction must be between 0 and 0.95")
-    if max_points < 100 or max_points > 10000:
-        raise ValueError("max_points must be between 100 and 10000")
+    if max_points < 100 or max_points > 16000:
+        raise ValueError("max_points must be between 100 and 16000")
 
     extent = max(6.0, float(n * n) * 1.6 / z_eff)
     step = 2.0 * extent / (grid_size - 1)

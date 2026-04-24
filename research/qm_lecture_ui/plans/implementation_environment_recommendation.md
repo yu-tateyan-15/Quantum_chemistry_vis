@@ -18,8 +18,6 @@ package env: conda/mamba, not system Python
 - 原子軌道: 水素型軌道の解析式
 - 動径軌道関数: Laguerre 多項式
 - 角度波動関数: spherical harmonics
-- LCAO: 2x2 から数十次元程度の小行列
-- Huckel: pi 電子系の隣接行列型モデル
 
 ## なぜこの構成がよいか
 
@@ -66,21 +64,6 @@ TypeScript/WebGL はインタラクション、3D 表示、ゲーム UI に強�
 - 位相を正負の色で表示
 - 透明度、等値面、色、グリッド解像度の UI
 
-### LCAO
-
-- 2 つの AO の線形結合
-- 係数スライダー
-- 結合性/反結合性の切り替え
-- overlap の概念表示
-- 節面の増減表示
-
-### Huckel
-
-- 炭素 pi 系をグラフとして入力
-- 隣接行列から Huckel 行列を作成
-- 固有値と固有ベクトルを表示
-- MO の節の数、占有、HOMO/LUMO を表示
-
 ## 避けるべき構成
 
 ### 1. 全部 Python GUI
@@ -92,7 +75,7 @@ Streamlit, Dash, Jupyter widgets だけでも試作は可能。
 
 ### 2. 全部ブラウザ内 JavaScript
 
-水素型 AO や Huckel だけなら可能。
+水素型 AO だけなら可能。
 しかし PySCF/Psi4 は現実的にブラウザ内では動かしにくい。
 
 MVP の一部をブラウザ内計算に寄せるのはよいが、科学計算コアは Python に残す方が発展性が高い。
@@ -109,9 +92,8 @@ live 計算は instructor mode または事前計算ツールに限定する。
 3. `frontend` に Vite + React + TypeScript を作る
 4. 3Dmol.js または Three.js で AO 等値面を表示する
 5. UI で色、透明度、等値面、量子数、表示モードを変更できるようにする
-6. Huckel と LCAO を追加する
-7. PySCF で cube 生成 pipeline を追加する
-8. Psi4 は必要になった時点で追加する
+6. PySCF で cube 生成 pipeline を追加する
+7. Psi4 は必要になった時点で追加する
 
 ## ローカル環境への注意
 

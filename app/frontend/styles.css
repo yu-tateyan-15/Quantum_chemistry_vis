@@ -100,6 +100,24 @@ select {
   backdrop-filter: blur(10px);
 }
 
+.math {
+  font-family: "Times New Roman", Cambria, Georgia, serif;
+  font-style: italic;
+}
+
+.math sub,
+.math sup {
+  font-size: 0.76em;
+  line-height: 0;
+}
+
+.math-note {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 0.86em;
+  font-style: normal;
+}
+
 h1 {
   margin: 0;
   font-size: clamp(42px, 7vw, 92px);
@@ -145,29 +163,7 @@ h1 {
   box-shadow: -16px 0 40px rgba(42, 43, 34, 0.08);
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.tab {
-  min-width: 0;
-  border: 1px solid var(--line);
-  background: #f2eadc;
-  color: var(--ink);
-  padding: 9px 6px;
-  cursor: pointer;
-}
-
-.tab.is-active {
-  color: white;
-  background: var(--ink);
-  border-color: var(--ink);
-}
-
 .panel {
-  display: none;
   gap: 14px;
   padding-bottom: 4px;
 }
@@ -254,8 +250,24 @@ input[type="range"] {
 .formula-note {
   margin-top: 7px;
   color: #173c39;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.definition-box {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: #f7efe0;
+  color: #173c39;
+  padding: 10px;
   font-size: 13px;
   line-height: 1.35;
+}
+
+.definition-box b {
+  font-style: normal;
 }
 
 #plotA,
@@ -290,10 +302,6 @@ input[type="range"] {
 }
 
 @media (max-width: 560px) {
-  .tabs {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .metrics {
     grid-template-columns: repeat(2, minmax(64px, 1fr));
   }

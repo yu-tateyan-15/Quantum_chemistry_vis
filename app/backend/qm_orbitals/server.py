@@ -12,8 +12,6 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .atomic import allowed_quantum_numbers, orbital_point_cloud, radial_distribution
-from .huckel import solve_chain
-from .lcao import diatomic_lcao_point_cloud
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -46,7 +44,7 @@ class LectureUiHandler(SimpleHTTPRequestHandler):
                     m=_int(query, "m", 0),
                     z_eff=_float(query, "z_eff", 1.0),
                     electron_count=_int(query, "electrons", 1),
-                    grid_size=_int(query, "grid_size", 25),
+                    grid_size=_int(query, "grid_size", 31),
                     threshold_fraction=_float(query, "threshold", 0.20),
                 )
             elif path == "/api/radial":
@@ -56,21 +54,6 @@ class LectureUiHandler(SimpleHTTPRequestHandler):
                 r_max = max(8.0, float(n * n) * 2.8 / z_eff)
                 r_values = [r_max * i / 160 for i in range(161)]
                 payload = radial_distribution(n, l, r_values, z_eff)
-            elif path == "/api/lcao":
-                payload = diatomic_lcao_point_cloud(
-                    distance=_float(query, "distance", 2.0),
-                    coefficient_a=_float(query, "ca", 1.0),
-                    coefficient_b=_float(query, "cb", 1.0),
-                    zeta=_float(query, "zeta", 1.0),
-                    grid_size=_int(query, "grid_size", 25),
-                    threshold_fraction=_float(query, "threshold", 0.22),
-                )
-            elif path == "/api/huckel":
-                payload = solve_chain(
-                    atom_count=_int(query, "atoms", 4),
-                    alpha=_float(query, "alpha", 0.0),
-                    beta=_float(query, "beta", -1.0),
-                ).as_dict()
             else:
                 self._send_json({"error": f"unknown endpoint: {path}"}, status=404)
                 return

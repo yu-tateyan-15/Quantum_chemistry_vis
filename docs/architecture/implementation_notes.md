@@ -8,15 +8,13 @@ Scientific assumptions are explicit and intentionally limited:
 
 - hydrogenic orbitals are one-electron textbook orbitals
 - the two-electron display is an independent closed-shell pair using a one-electron density
-- LCAO uses two normalized 1s Slater-type functions
-- Huckel uses one pi basis function per atom and adjacency-only coupling
 
 ## Why there is no global install step
 
 The first version is designed to avoid interference with other environments.
 
 - Python server uses the standard library.
-- Scientific core uses NumPy only for the Huckel eigenproblem.
+- Scientific core uses only the Python standard library.
 - Front-end uses plain HTML/CSS/JavaScript.
 - No `pip install`, `npm install`, conda install, or global tool install is required.
 
@@ -37,18 +35,6 @@ Code:
 - `real_spherical_harmonic`: real chemistry-style `Y_lm`
 - `orbital_value`: full `psi_nlm`
 
-### LCAO
-
-```text
-psi = c_A chi_A + c_B chi_B
-chi(r) = (zeta^3/pi)^(1/2) exp(-zeta r)
-```
-
-Code:
-
-- `normalized_1s_slater`: `chi`
-- `diatomic_lcao_value`: linear combination
-
 ### Two-electron display
 
 ```text
@@ -61,18 +47,6 @@ Code:
 - `orbital_point_cloud`: keeps `value = psi` and adds `density = 2 psi^2`
 
 The visualization shows `rho(r)`, not the full two-electron wavefunction.
-
-### Huckel
-
-```text
-H = alpha I + beta A
-H c_k = E_k c_k
-```
-
-Code:
-
-- `chain_adjacency`: adjacency matrix `A`
-- `solve_huckel`: eigenvalues `E_k` and coefficients `c_k`
 
 ## Future additions
 

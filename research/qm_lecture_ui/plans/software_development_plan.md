@@ -23,8 +23,6 @@ The product should feel more like a scientific sandbox than a passive slide deck
 | Quantum Number Validator | Which combinations are allowed? | quantum-number rules | trivial | P0 |
 | Real vs Complex Orbital View | Why do chemistry orbitals look different from `Y_l^m`? | linear combinations of spherical harmonics | very low | P1 |
 | Radial Distribution Lab | Why are `2s` and `2p` different in size and nodes? | `R_nl` and `4 pi r^2 |R|^2` | very low | P0 |
-| LCAO Diatomic Builder | How do bonding and antibonding orbitals appear? | tiny LCAO model | very low | P1 |
-| Huckel Arena | How do pi MOs change across conjugated systems? | simple Huckel theory | low | P1 |
 | Real Molecule Gallery | How do computed MOs look for real molecules? | precomputed PySCF/Psi4 assets | low at runtime | P2 |
 | Instructor Mode | How do I use this in class quickly? | presets, annotations, exports | low | P1 |
 
@@ -36,7 +34,6 @@ Create a Python package that owns all scientific logic:
 
 - analytic hydrogenic orbital evaluation
 - real-orbital transforms
-- small-matrix LCAO and Huckel solvers
 - grid generation and resampling
 - PySCF/Psi4 asset-generation wrappers
 - metadata packaging for the front-end
@@ -157,18 +154,18 @@ Exit criteria:
 - node counts are displayed correctly
 - real/complex toggle is verified for representative orbitals
 
-### Phase 2: MO Concept Layer
+### Phase 2: AO Classroom Layer
 
 Deliverables:
 
-- LCAO Diatomic Builder
-- Huckel Arena
-- occupancy and bond-order overlays
+- clearer orbital presets
+- two-electron closed-shell teaching presets
+- formula annotations and instructor prompts
 
 Exit criteria:
 
-- students can see how in-phase and out-of-phase combinations arise
-- the app can explain bonding, antibonding, and nodal growth
+- students can connect quantum numbers, node counts, radial behavior, and angular behavior
+- the app can distinguish orbital amplitude from one-electron density
 
 ### Phase 3: Real Molecule Asset Pipeline
 
@@ -284,7 +281,7 @@ Mitigation:
 Mitigation:
 
 - finish AO MVP before adding real-molecule content
-- keep Huckel and LCAO modules transparent and small
+- keep molecular-orbital modules out until AO teaching goals are stable
 
 ## Final recommendation
 
@@ -292,7 +289,7 @@ The first implemented version should be:
 
 - a TypeScript web front-end
 - backed by a small Python scientific core
-- centered on exact hydrogenic orbitals plus lightweight LCAO/Huckel models
+- centered on exact hydrogenic orbitals and two-electron independent-density teaching views
 - extended later with precomputed PySCF/Psi4 assets
 
 That path gives the best balance of pedagogy, responsiveness, maintainability,
