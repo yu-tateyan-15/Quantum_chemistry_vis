@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from qm_orbitals.atomic import QuantumNumbers, allowed_quantum_numbers, orbital_value, radial_wavefunction
+from qm_orbitals.atomic import QuantumNumbers, allowed_quantum_numbers, orbital_point_cloud, orbital_value, radial_wavefunction
 
 
 class AtomicOrbitalTests(unittest.TestCase):
@@ -26,7 +26,12 @@ class AtomicOrbitalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             QuantumNumbers(n=2, l=2, m=0).validate()
 
+    def test_two_electron_density_is_recorded(self):
+        cloud = orbital_point_cloud(1, 0, 0, electron_count=2, grid_size=9, max_points=100)
+        self.assertEqual(cloud["electron_count"], 2)
+        self.assertIn("rho(r) = 2 |psi(r)|^2", cloud["electron_model"]["formula"])
+        self.assertIn("density", cloud["points"][0])
+
 
 if __name__ == "__main__":
     unittest.main()
-

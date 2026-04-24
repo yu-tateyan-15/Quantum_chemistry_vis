@@ -1,8 +1,7 @@
 # Quantum Orbital Lab
 
 Lecture-oriented UI and scientific core for exploring atomic orbitals, simple
-linear-combination models, Huckel molecular orbitals, and a teaching-only local
-density functional.
+linear-combination models, and Huckel molecular orbitals.
 
 ## Current scope
 
@@ -13,12 +12,12 @@ the NumPy already available on the machine.
 Included:
 
 - hydrogenic real atomic orbitals
+- independent one-electron and two-electron closed-shell displays
 - quantum number validation and node counts
 - radial function samples
 - 3D orbital point-cloud visualization
 - two-center 1s LCAO visualization
 - simple Huckel pi-chain eigenproblem
-- teaching-only local exchange functional
 - static browser UI served by a local Python server
 
 Not included yet:
@@ -65,6 +64,20 @@ Implemented in:
 - `qm_orbitals.atomic.real_spherical_harmonic`
 - `qm_orbitals.atomic.orbital_value`
 
+### Two-electron display
+
+```text
+Psi(r1, r2) = psi(r1) psi(r2) chi_singlet
+rho(r) = 2 |psi(r)|^2
+```
+
+Implemented in:
+
+- `qm_orbitals.atomic.orbital_point_cloud`
+
+The UI displays the one-electron density for an independent closed-shell pair.
+It does not display the full six-dimensional two-electron wavefunction.
+
 ### LCAO
 
 ```text
@@ -87,20 +100,6 @@ Implemented in:
 
 - `qm_orbitals.huckel.solve_huckel`
 
-### Teaching-only local exchange
-
-```text
-epsilon_x(rho) = -3/4 * (3/pi)^(1/3) * rho^(1/3)
-e_x(rho) = rho * epsilon_x(rho)
-```
-
-Implemented in:
-
-- `qm_orbitals.toy_functional.lda_exchange_energy_density`
-
-This is not a complete DFT implementation. It omits correlation, gradients, spin
-polarization, and self-consistency.
-
 ## Environment policy
 
 Do not install scientific dependencies into the system Python.
@@ -114,4 +113,3 @@ conda activate qm-lecture
 
 Psi4 can be added in a separate environment if dependency resolution becomes
 fragile.
-

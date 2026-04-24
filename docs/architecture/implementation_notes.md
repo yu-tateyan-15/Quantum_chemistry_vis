@@ -7,9 +7,9 @@ This is a new implementation, not a refactor of existing scientific code.
 Scientific assumptions are explicit and intentionally limited:
 
 - hydrogenic orbitals are one-electron textbook orbitals
+- the two-electron display is an independent closed-shell pair using a one-electron density
 - LCAO uses two normalized 1s Slater-type functions
 - Huckel uses one pi basis function per atom and adjacency-only coupling
-- the local exchange functional is teaching-only and not a complete DFT method
 
 ## Why there is no global install step
 
@@ -49,6 +49,19 @@ Code:
 - `normalized_1s_slater`: `chi`
 - `diatomic_lcao_value`: linear combination
 
+### Two-electron display
+
+```text
+Psi(r1, r2) = psi(r1) psi(r2) chi_singlet
+rho(r) = 2 |psi(r)|^2
+```
+
+Code:
+
+- `orbital_point_cloud`: keeps `value = psi` and adds `density = 2 psi^2`
+
+The visualization shows `rho(r)`, not the full two-electron wavefunction.
+
 ### Huckel
 
 ```text
@@ -60,17 +73,6 @@ Code:
 
 - `chain_adjacency`: adjacency matrix `A`
 - `solve_huckel`: eigenvalues `E_k` and coefficients `c_k`
-
-### Local exchange
-
-```text
-epsilon_x = -3/4 * (3/pi)^(1/3) * rho^(1/3)
-e_x = rho * epsilon_x
-```
-
-Code:
-
-- `lda_exchange_energy_density`
 
 ## Future additions
 

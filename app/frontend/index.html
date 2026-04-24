@@ -14,6 +14,7 @@
           <div>
             <p class="eyebrow" id="modelLabel">hydrogenic real orbital</p>
             <h1 id="viewTitle">AO Explorer</h1>
+            <div class="formula-strip" id="formulaStrip">psi_nlm = R_nl Y_lm</div>
           </div>
           <div class="metrics" id="metrics"></div>
         </div>
@@ -24,14 +25,22 @@
           <button class="tab is-active" data-tab="ao">AO</button>
           <button class="tab" data-tab="lcao">LCAO</button>
           <button class="tab" data-tab="huckel">Huckel</button>
-          <button class="tab" data-tab="functional">Functional</button>
         </nav>
 
         <section class="panel is-active" id="panel-ao">
           <div class="field-grid">
-            <label>n <input id="aoN" type="number" min="1" max="5" value="2" /></label>
-            <label>l <input id="aoL" type="number" min="0" max="4" value="1" /></label>
-            <label>m <input id="aoM" type="number" min="-4" max="4" value="0" /></label>
+            <label>n <input id="aoN" type="number" min="1" max="5" step="1" value="2" /></label>
+            <label>l <input id="aoL" type="number" min="0" max="1" step="1" value="1" /></label>
+            <label>m_l <input id="aoM" type="number" min="-1" max="1" step="1" value="0" /></label>
+          </div>
+          <div class="field-grid two-column">
+            <label>electrons
+              <select id="electronCount">
+                <option value="1">1 e</option>
+                <option value="2">2 e pair</option>
+              </select>
+            </label>
+            <div class="rule-box" id="quantumRule">n=2, l=0..1, m_l=-1..+1</div>
           </div>
           <label>Zeff <input id="aoZeff" type="range" min="0.5" max="3" step="0.05" value="1" /></label>
           <label>isovalue <input id="aoThreshold" type="range" min="0.05" max="0.55" step="0.01" value="0.2" /></label>
@@ -54,19 +63,16 @@
           <label>beta <input id="huckelBeta" type="range" min="-3" max="-0.2" step="0.1" value="-1" /></label>
         </section>
 
-        <section class="panel" id="panel-functional">
-          <label>rho <input id="rho" type="range" min="0" max="1.2" step="0.01" value="0.08" /></label>
-          <p class="note">Teaching-only local exchange: no correlation, gradients, spin, or self-consistency.</p>
-        </section>
-
         <section class="plot-stack" aria-label="Scientific plots">
           <div>
             <div class="plot-title" id="plotTitleA">Radial function</div>
             <canvas id="plotA"></canvas>
+            <div class="formula-note" id="formulaA">R_nl(r)</div>
           </div>
           <div>
             <div class="plot-title" id="plotTitleB">Angular function</div>
             <canvas id="plotB"></canvas>
+            <div class="formula-note" id="formulaB">Y_lm(theta, phi)</div>
           </div>
         </section>
       </aside>
@@ -75,4 +81,3 @@
     <script type="module" src="/app.js"></script>
   </body>
 </html>
-

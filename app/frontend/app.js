@@ -21,11 +21,16 @@ const modelLabel = document.querySelector("#modelLabel");
 const viewTitle = document.querySelector("#viewTitle");
 const plotTitleA = document.querySelector("#plotTitleA");
 const plotTitleB = document.querySelector("#plotTitleB");
+const formulaStrip = document.querySelector("#formulaStrip");
+const formulaA = document.querySelector("#formulaA");
+const formulaB = document.querySelector("#formulaB");
+const quantumRule = document.querySelector("#quantumRule");
 
 const controls = {
   aoN: document.querySelector("#aoN"),
   aoL: document.querySelector("#aoL"),
   aoM: document.querySelector("#aoM"),
+  electronCount: document.querySelector("#electronCount"),
   aoZeff: document.querySelector("#aoZeff"),
   aoThreshold: document.querySelector("#aoThreshold"),
   opacity: document.querySelector("#opacity"),
@@ -39,7 +44,6 @@ const controls = {
   huckelAtoms: document.querySelector("#huckelAtoms"),
   huckelAlpha: document.querySelector("#huckelAlpha"),
   huckelBeta: document.querySelector("#huckelBeta"),
-  rho: document.querySelector("#rho"),
 };
 
 for (const tab of document.querySelectorAll(".tab")) {
@@ -93,39 +97,58 @@ async function refresh() {
     if (state.tab === "ao") await refreshAo();
     if (state.tab === "lcao") await refreshLcao();
     if (state.tab === "huckel") await refreshHuckel();
-    if (state.tab === "functional") await refreshFunctional();
   } catch (error) {
     metrics.innerHTML = `<div class="metric"><b>!</b><span>${escapeHtml(error.message)}</span></div>`;
   }
 }
 
 async function refreshAo() {
-  const n = clampInt(controls.aoN.value, 1, 5);
-  const l = clampInt(controls.aoL.value, 0, n - 1);
-  controls.aoL.value = String(l);
-  const m = clampInt(controls.aoM.value, -l, l);
-  controls.aoM.value = String(m);
+  const { n, l, m } = normalizeQuantumInputs();
   const zEff = Number(controls.aoZeff.value);
   const threshold = Number(controls.aoThreshold.value);
   const gridSize = Number(controls.gridSize.value);
+  const electronCount = Number(controls.electronCount.value);
 
   const [orbital, radial] = await Promise.all([
-    getJson(`/api/orbital?n=${n}&l=${l}&m=${m}&z_eff=${zEff}&threshold=${threshold}&grid_size=${gridSize}`),
+    getJson(
+      `/api/orbital?n=${n}&l=${l}&m=${m}&z_eff=${zEff}&electrons=${electronCount}&threshold=${threshold}&grid_size=${gridSize}`,
+    ),
     getJson(`/api/radial?n=${n}&l=${l}&z_eff=${zEff}`),
   ]);
   state.points = orbital.points;
   state.extent = orbital.extent;
-  modelLabel.textContent = "hydrogenic real orbital";
-  viewTitle.textContent = `${n}${orbitalLetter(l)} m=${m}`;
+  state.electronCount = electronCount;
+  modelLabel.textContent = electronCount === 1 ? "hydrogenic real orbital" : "two-electron independent pair";
+  viewTitle.textContent = electronCount === 1 ? `${n}${orbitalLetter(l)} m=${m}` : `2e ${n}${orbitalLetter(l)} pair`;
+  formulaStrip.textContent =
+    electronCount === 1
+      ? "psi_nlm(r,theta,phi) = R_nl(r) Y_lm(theta,phi)"
+      : "Psi(r1,r2) = psi(r1)psi(r2) chi_singlet; rho(r) = 2|psi(r)|^2";
   metrics.innerHTML = [
     metric(orbital.quantum_numbers.radial_nodes, "radial nodes"),
     metric(orbital.quantum_numbers.angular_nodes, "angular nodes"),
-    metric(orbital.points.length, "rendered samples"),
+    metric(electronCount, "electrons"),
     metric(zEff.toFixed(2), "Zeff"),
   ].join("");
   plotTitleA.textContent = "Radial function";
   plotTitleB.textContent = "Angular function";
-  drawLinePlot(plotACtx, plotA, radial.map((point) => point.r), radial.map((point) => point.radial), "#007d7b");
+  formulaA.textContent =
+    "R_nl(r) = N exp(-rho/2) rho^l L_{n-l-1}^{2l+1}(rho), rho = 2 Z_eff r / n";
+  formulaB.textContent =
+    m < 0
+      ? "Y_lm^real(theta,phi) = sqrt(2) N P_l^|m|(cos theta) sin(|m| phi)"
+      : m > 0
+        ? "Y_lm^real(theta,phi) = sqrt(2) N P_l^m(cos theta) cos(m phi)"
+        : "Y_l0(theta) = N P_l(cos theta)";
+  drawLinePlot({
+    ctx: plotACtx,
+    canvas: plotA,
+    xs: radial.map((point) => point.r),
+    ys: radial.map((point) => point.radial),
+    color: "#007d7b",
+    xLabel: "r / a0",
+    yLabel: "R_nl(r)",
+  });
   drawAngularPlot(l, m);
   drawScene();
 }
@@ -141,8 +164,10 @@ async function refreshLcao() {
   );
   state.points = payload.points;
   state.extent = payload.extent;
+  state.electronCount = 1;
   modelLabel.textContent = "two-center 1s LCAO";
   viewTitle.textContent = ca * cb >= 0 ? "Bonding mix" : "Antibonding mix";
+  formulaStrip.textContent = "psi = c_A chi_A + c_B chi_B";
   metrics.innerHTML = [
     metric(distance.toFixed(2), "distance"),
     metric(ca.toFixed(2), "cA"),
@@ -151,6 +176,8 @@ async function refreshLcao() {
   ].join("");
   plotTitleA.textContent = "LCAO coefficients";
   plotTitleB.textContent = "Nodal cue";
+  formulaA.textContent = "psi = c_A chi_A + c_B chi_B";
+  formulaB.textContent = "same sign: bonding combination; opposite sign: node between centers";
   drawBarPlot(plotACtx, plotA, [
     { label: "A", value: ca },
     { label: "B", value: cb },
@@ -165,8 +192,10 @@ async function refreshHuckel() {
   const beta = Number(controls.huckelBeta.value);
   const payload = await getJson(`/api/huckel?atoms=${atoms}&alpha=${alpha}&beta=${beta}`);
   state.points = [];
+  state.electronCount = 1;
   modelLabel.textContent = "simple Huckel pi system";
   viewTitle.textContent = `${atoms}-site pi chain`;
+  formulaStrip.textContent = "H = alpha I + beta A; H c_k = E_k c_k";
   metrics.innerHTML = [
     metric(atoms, "p orbitals"),
     metric(payload.homo_index + 1, "HOMO"),
@@ -175,29 +204,11 @@ async function refreshHuckel() {
   ].join("");
   plotTitleA.textContent = "Energy levels";
   plotTitleB.textContent = "HOMO coefficients";
+  formulaA.textContent = "H_ii = alpha, H_ij = beta for adjacent pi centers";
+  formulaB.textContent = "HOMO coefficient c_i gives the signed pi amplitude on site i";
   drawEnergyLevels(payload);
   drawCoefficientPlot(payload.eigenvectors[payload.homo_index]);
   drawHuckelScene(payload);
-}
-
-async function refreshFunctional() {
-  const rho = Number(controls.rho.value);
-  const payload = await getJson(`/api/functional?rho=${rho}`);
-  state.points = [];
-  modelLabel.textContent = "teaching-only local exchange";
-  viewTitle.textContent = "Toy functional";
-  metrics.innerHTML = [
-    metric(rho.toFixed(2), "rho"),
-    metric(payload.epsilon_x.toFixed(3), "epsilon_x"),
-    metric(payload.energy_density.toFixed(3), "e_x"),
-    metric("local", "model"),
-  ].join("");
-  plotTitleA.textContent = "epsilon_x(rho)";
-  plotTitleB.textContent = "rho epsilon_x(rho)";
-  const xs = Array.from({ length: 120 }, (_, i) => (1.2 * i) / 119);
-  drawLinePlot(plotACtx, plotA, xs, xs.map((x) => ldaExchange(x).epsilon), "#be3e35");
-  drawLinePlot(plotBCtx, plotB, xs, xs.map((x) => ldaExchange(x).energy), "#576f2b");
-  drawFunctionalScene(rho);
 }
 
 function drawScene() {
@@ -213,7 +224,7 @@ function drawScene() {
   for (const point of projected) {
     const alpha = Math.min(1, Math.max(0.08, state.opacity * (0.22 + point.amplitude * 0.78)));
     sceneCtx.globalAlpha = alpha;
-    sceneCtx.fillStyle = point.value >= 0 ? "#007d7b" : "#be3e35";
+    sceneCtx.fillStyle = state.electronCount === 2 ? "#c69522" : point.value >= 0 ? "#007d7b" : "#be3e35";
     sceneCtx.beginPath();
     sceneCtx.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
     sceneCtx.fill();
@@ -272,25 +283,6 @@ function drawHuckelScene(payload) {
   }
 }
 
-function drawFunctionalScene(rho) {
-  resizeCanvas(sceneCanvas, sceneCtx);
-  const width = sceneCanvas.width;
-  const height = sceneCanvas.height;
-  sceneCtx.clearRect(0, 0, width, height);
-  const bars = 34;
-  const baseY = height * 0.68;
-  const maxHeight = height * 0.36;
-  for (let i = 0; i < bars; i += 1) {
-    const x = width * 0.16 + (width * 0.68 * i) / (bars - 1);
-    const localRho = Math.max(0, rho * Math.exp(-((i - bars / 2) ** 2) / 140));
-    const h = maxHeight * Math.min(1, localRho / 1.2);
-    sceneCtx.fillStyle = i % 2 === 0 ? "#007d7b" : "#c69522";
-    sceneCtx.globalAlpha = 0.45 + localRho * 0.35;
-    sceneCtx.fillRect(x - 5, baseY - h, 10, h);
-  }
-  sceneCtx.globalAlpha = 1;
-}
-
 function project(point, width, height) {
   const cx = Math.cos(state.rotationX);
   const sx = Math.sin(state.rotationX);
@@ -312,29 +304,53 @@ function project(point, width, height) {
   };
 }
 
-function drawLinePlot(ctx, canvas, xs, ys, color) {
+function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel }) {
   resizeCanvas(canvas, ctx);
   const width = canvas.width;
   const height = canvas.height;
   ctx.clearRect(0, 0, width, height);
   const minY = Math.min(...ys);
   const maxY = Math.max(...ys);
-  const pad = 18;
+  const padLeft = 42;
+  const padRight = 18;
+  const padTop = 14;
+  const padBottom = 32;
+  const plotWidth = width - padLeft - padRight;
+  const plotHeight = height - padTop - padBottom;
   ctx.strokeStyle = "#d9d1c2";
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(pad, height / 2);
-  ctx.lineTo(width - pad, height / 2);
+  ctx.moveTo(padLeft, padTop);
+  ctx.lineTo(padLeft, height - padBottom);
+  ctx.lineTo(width - padRight, height - padBottom);
   ctx.stroke();
+  const zeroY = height - padBottom - ((0 - minY) / Math.max(1e-12, maxY - minY)) * plotHeight;
+  if (zeroY >= padTop && zeroY <= height - padBottom) {
+    ctx.beginPath();
+    ctx.moveTo(padLeft, zeroY);
+    ctx.lineTo(width - padRight, zeroY);
+    ctx.stroke();
+  }
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ys.forEach((y, i) => {
-    const xPos = pad + ((width - 2 * pad) * i) / (ys.length - 1);
-    const yPos = height - pad - ((y - minY) / Math.max(1e-12, maxY - minY)) * (height - 2 * pad);
+    const xPos = padLeft + (plotWidth * i) / (ys.length - 1);
+    const yPos = height - padBottom - ((y - minY) / Math.max(1e-12, maxY - minY)) * plotHeight;
     if (i === 0) ctx.moveTo(xPos, yPos);
     else ctx.lineTo(xPos, yPos);
   });
   ctx.stroke();
+  ctx.fillStyle = "#17201d";
+  ctx.font = "12px Georgia";
+  ctx.fillText(xLabel, width - padRight - 52, height - 10);
+  ctx.save();
+  ctx.translate(14, padTop + 80);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+  ctx.fillText(xs[0].toFixed(1), padLeft - 10, height - 10);
+  ctx.fillText(xs[xs.length - 1].toFixed(1), width - padRight - 24, height - 10);
 }
 
 function drawAngularPlot(l, m) {
@@ -343,10 +359,11 @@ function drawAngularPlot(l, m) {
   const height = plotB.height;
   const cx = width / 2;
   const cy = height / 2;
+  const phi = m < 0 ? Math.PI / (2 * Math.abs(m)) : 0;
   const samples = [];
   for (let i = 0; i <= 240; i += 1) {
     const theta = (Math.PI * i) / 240;
-    const value = realSphericalHarmonic(l, m, theta, 0);
+    const value = realSphericalHarmonic(l, m, theta, phi);
     samples.push({ theta, value });
   }
   const maxAbs = Math.max(...samples.map((item) => Math.abs(item.value)), 1e-12);
@@ -356,20 +373,28 @@ function drawAngularPlot(l, m) {
   plotBCtx.arc(cx, cy, Math.min(width, height) * 0.36, 0, Math.PI * 2);
   plotBCtx.stroke();
   for (const sign of [1, -1]) {
+    let started = false;
     plotBCtx.beginPath();
-    samples.forEach((item, index) => {
+    samples.forEach((item) => {
       const value = item.value * sign;
       if (value < 0) return;
       const radius = (Math.min(width, height) * 0.38 * value) / maxAbs;
       const x = cx + Math.sin(item.theta) * radius;
       const y = cy - Math.cos(item.theta) * radius;
-      if (index === 0) plotBCtx.moveTo(x, y);
+      if (!started) {
+        plotBCtx.moveTo(x, y);
+        started = true;
+      }
       else plotBCtx.lineTo(x, y);
     });
     plotBCtx.strokeStyle = sign > 0 ? "#007d7b" : "#be3e35";
     plotBCtx.lineWidth = 2;
     plotBCtx.stroke();
   }
+  plotBCtx.fillStyle = "#17201d";
+  plotBCtx.font = "12px Georgia";
+  plotBCtx.fillText("theta: 0..pi", 14, height - 12);
+  plotBCtx.fillText(`phi = ${formatAngle(phi)}`, width - 88, height - 12);
 }
 
 function drawBarPlot(ctx, canvas, values) {
@@ -468,12 +493,6 @@ function associatedLegendre(l, m, x) {
   return current;
 }
 
-function ldaExchange(rho) {
-  if (rho <= 0) return { epsilon: 0, energy: 0 };
-  const epsilon = -0.75 * (3 / Math.PI) ** (1 / 3) * rho ** (1 / 3);
-  return { epsilon, energy: rho * epsilon };
-}
-
 function resizeCanvas(canvas, ctx) {
   const rect = canvas.getBoundingClientRect();
   const nextWidth = Math.max(1, Math.floor(rect.width));
@@ -494,7 +513,25 @@ function orbitalLetter(l) {
 }
 
 function clampInt(value, min, max) {
-  return Math.max(min, Math.min(max, Number.parseInt(value, 10) || min));
+  const parsed = Number.parseInt(value, 10);
+  const fallback = min <= 0 && max >= 0 ? 0 : min;
+  return Math.max(min, Math.min(max, Number.isFinite(parsed) ? parsed : fallback));
+}
+
+function normalizeQuantumInputs() {
+  const n = clampInt(controls.aoN.value, 1, 5);
+  controls.aoN.value = String(n);
+  controls.aoL.min = "0";
+  controls.aoL.max = String(n - 1);
+  const l = clampInt(controls.aoL.value, 0, n - 1);
+  controls.aoL.value = String(l);
+  controls.aoM.min = String(-l);
+  controls.aoM.max = String(l);
+  const m = clampInt(controls.aoM.value, -l, l);
+  controls.aoM.value = String(m);
+  const allowedM = Array.from({ length: 2 * l + 1 }, (_, index) => formatSigned(index - l)).join(", ");
+  quantumRule.textContent = `Allowed: n=${n}; l=0..${n - 1}; m_l in {${allowedM}}`;
+  return { n, l, m };
 }
 
 function factorial(n) {
@@ -508,6 +545,18 @@ function escapeHtml(value) {
     const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
     return entities[char];
   });
+}
+
+function formatSigned(value) {
+  return value > 0 ? `+${value}` : String(value);
+}
+
+function formatAngle(value) {
+  if (value === 0) return "0";
+  const ratio = value / Math.PI;
+  if (Math.abs(ratio - 0.5) < 1e-9) return "pi/2";
+  if (Math.abs(ratio - 0.25) < 1e-9) return "pi/4";
+  return `${ratio.toFixed(2)} pi`;
 }
 
 async function getJson(url) {
@@ -526,7 +575,7 @@ function tick() {
 }
 
 window.addEventListener("resize", () => {
-  if (state.tab === "huckel" || state.tab === "functional") refreshDebounced();
+  if (state.tab === "huckel") refreshDebounced();
   else drawScene();
 });
 

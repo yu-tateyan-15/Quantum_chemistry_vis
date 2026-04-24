@@ -175,6 +175,7 @@ def orbital_point_cloud(
     l: int,
     m: int,
     z_eff: float = 1.0,
+    electron_count: int = 1,
     grid_size: int = 25,
     threshold_fraction: float = 0.20,
     max_points: int = 2200,
@@ -183,6 +184,8 @@ def orbital_point_cloud(
 
     qn = QuantumNumbers(n=n, l=l, m=m)
     qn.validate()
+    if electron_count not in (1, 2):
+        raise ValueError("electron_count must be 1 or 2")
     if grid_size < 9 or grid_size > 45:
         raise ValueError("grid_size must be between 9 and 45")
     if threshold_fraction < 0.0 or threshold_fraction > 0.95:
@@ -204,7 +207,16 @@ def orbital_point_cloud(
                 value = orbital_value(n, l, m, x, y, z, z_eff)
                 abs_value = abs(value)
                 max_abs = max(max_abs, abs_value)
-                candidates.append({"x": x, "y": y, "z": z, "value": value, "abs": abs_value})
+                candidates.append(
+                    {
+                        "x": x,
+                        "y": y,
+                        "z": z,
+                        "value": value,
+                        "density": electron_count * value * value,
+                        "abs": abs_value,
+                    }
+                )
 
     cutoff = max_abs * threshold_fraction
     kept = [point for point in candidates if point["abs"] >= cutoff]
@@ -223,10 +235,26 @@ def orbital_point_cloud(
             "total_nodes": qn.total_nodes,
         },
         "model": "hydrogenic_real_orbital",
+        "electron_model": _electron_model(electron_count),
+        "electron_count": electron_count,
         "units": "bohr_radius_atomic_units",
         "extent": extent,
         "max_abs": max_abs,
         "points": points,
+    }
+
+
+def _electron_model(electron_count: int) -> dict[str, str]:
+    if electron_count == 1:
+        return {
+            "name": "one-electron orbital amplitude",
+            "formula": "psi_nlm(r,theta,phi) = R_nl(r) Y_lm(theta,phi)",
+            "visualized_quantity": "signed orbital amplitude psi",
+        }
+    return {
+        "name": "two-electron independent closed-shell pair",
+        "formula": "Psi(r1,r2) = psi(r1) psi(r2) chi_singlet; rho(r) = 2 |psi(r)|^2",
+        "visualized_quantity": "one-electron density rho(r), not the full 6D two-electron wavefunction",
     }
 
 
@@ -246,4 +274,3 @@ def _atan2(y: float, x: float) -> float:
     from math import atan2
 
     return atan2(y, x)
-

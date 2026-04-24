@@ -20,7 +20,6 @@ package env: conda/mamba, not system Python
 - 角度波動関数: spherical harmonics
 - LCAO: 2x2 から数十次元程度の小行列
 - Huckel: pi 電子系の隣接行列型モデル
-- 簡単な汎函数: 教材用 toy LDA / simple density functional として分離
 
 ## なぜこの構成がよいか
 
@@ -81,16 +80,6 @@ TypeScript/WebGL はインタラクション、3D 表示、ゲーム UI に強�
 - 隣接行列から Huckel 行列を作成
 - 固有値と固有ベクトルを表示
 - MO の節の数、占有、HOMO/LUMO を表示
-
-### 簡単な汎函数
-
-ここは用語を慎重に分ける。
-
-- 教材用 toy functional: 密度を入れると局所エネルギー密度を返す簡単な関数
-- 実用 DFT functional: PySCF/Psi4/Libxc 側に任せる
-
-最初は toy LDA 的な表示にとどめる。
-本物の DFT と混同しないよう、UI 上で明示的にラベルを出す。
 
 ## 避けるべき構成
 

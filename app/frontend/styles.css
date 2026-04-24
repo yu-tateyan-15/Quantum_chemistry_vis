@@ -28,7 +28,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -86,6 +87,19 @@ input {
   text-transform: uppercase;
 }
 
+.formula-strip {
+  display: inline-block;
+  max-width: min(720px, 82vw);
+  margin-top: 12px;
+  border: 1px solid rgba(23, 32, 29, 0.18);
+  background: rgba(255, 250, 240, 0.72);
+  padding: 10px 12px;
+  color: #173c39;
+  font-size: 16px;
+  line-height: 1.35;
+  backdrop-filter: blur(10px);
+}
+
 h1 {
   margin: 0;
   font-size: clamp(42px, 7vw, 92px);
@@ -133,7 +147,7 @@ h1 {
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 
@@ -184,6 +198,28 @@ input[type="number"] {
   padding: 8px;
 }
 
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  padding: 8px;
+}
+
+.two-column {
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+
+.rule-box {
+  align-self: end;
+  border: 1px solid var(--line);
+  background: #f7efe0;
+  color: #173c39;
+  padding: 9px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 input[type="range"] {
   width: 100%;
   accent-color: var(--teal);
@@ -213,6 +249,13 @@ input[type="range"] {
   color: var(--muted);
   font-size: 13px;
   text-transform: uppercase;
+}
+
+.formula-note {
+  margin-top: 7px;
+  color: #173c39;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 #plotA,
@@ -248,7 +291,7 @@ input[type="range"] {
 
 @media (max-width: 560px) {
   .tabs {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .metrics {
@@ -258,5 +301,8 @@ input[type="range"] {
   .field-grid {
     grid-template-columns: 1fr;
   }
-}
 
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+}

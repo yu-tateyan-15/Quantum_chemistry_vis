@@ -14,7 +14,6 @@ from urllib.parse import parse_qs, urlparse
 from .atomic import allowed_quantum_numbers, orbital_point_cloud, radial_distribution
 from .huckel import solve_chain
 from .lcao import diatomic_lcao_point_cloud
-from .toy_functional import lda_exchange_energy_density
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -46,6 +45,7 @@ class LectureUiHandler(SimpleHTTPRequestHandler):
                     l=_int(query, "l", 1),
                     m=_int(query, "m", 0),
                     z_eff=_float(query, "z_eff", 1.0),
+                    electron_count=_int(query, "electrons", 1),
                     grid_size=_int(query, "grid_size", 25),
                     threshold_fraction=_float(query, "threshold", 0.20),
                 )
@@ -71,8 +71,6 @@ class LectureUiHandler(SimpleHTTPRequestHandler):
                     alpha=_float(query, "alpha", 0.0),
                     beta=_float(query, "beta", -1.0),
                 ).as_dict()
-            elif path == "/api/functional":
-                payload = lda_exchange_energy_density(_float(query, "rho", 0.05))
             else:
                 self._send_json({"error": f"unknown endpoint: {path}"}, status=404)
                 return
@@ -109,4 +107,3 @@ def _float(query: dict[str, list[str]], key: str, default: float) -> float:
 
 if __name__ == "__main__":
     run()
-
