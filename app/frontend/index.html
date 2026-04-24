@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quantum Orbital Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="workspace">
+      <section class="scene-band" aria-label="Orbital visualization">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="scene-overlay">
+          <div>
+            <p class="eyebrow" id="modelLabel">hydrogenic real orbital</p>
+            <h1 id="viewTitle">AO Explorer</h1>
+          </div>
+          <div class="metrics" id="metrics"></div>
+        </div>
+      </section>
+
+      <aside class="control-rail" aria-label="Controls">
+        <nav class="tabs" aria-label="Model tabs">
+          <button class="tab is-active" data-tab="ao">AO</button>
+          <button class="tab" data-tab="lcao">LCAO</button>
+          <button class="tab" data-tab="huckel">Huckel</button>
+          <button class="tab" data-tab="functional">Functional</button>
+        </nav>
+
+        <section class="panel is-active" id="panel-ao">
+          <div class="field-grid">
+            <label>n <input id="aoN" type="number" min="1" max="5" value="2" /></label>
+            <label>l <input id="aoL" type="number" min="0" max="4" value="1" /></label>
+            <label>m <input id="aoM" type="number" min="-4" max="4" value="0" /></label>
+          </div>
+          <label>Zeff <input id="aoZeff" type="range" min="0.5" max="3" step="0.05" value="1" /></label>
+          <label>isovalue <input id="aoThreshold" type="range" min="0.05" max="0.55" step="0.01" value="0.2" /></label>
+          <label>opacity <input id="opacity" type="range" min="0.15" max="1" step="0.01" value="0.72" /></label>
+          <label>resolution <input id="gridSize" type="range" min="15" max="35" step="2" value="25" /></label>
+          <label class="toggle"><input id="autoRotate" type="checkbox" checked /> auto rotate</label>
+        </section>
+
+        <section class="panel" id="panel-lcao">
+          <label>distance <input id="lcaoDistance" type="range" min="0.8" max="5" step="0.05" value="2" /></label>
+          <label>cA <input id="lcaoCa" type="range" min="-1.5" max="1.5" step="0.05" value="1" /></label>
+          <label>cB <input id="lcaoCb" type="range" min="-1.5" max="1.5" step="0.05" value="1" /></label>
+          <label>zeta <input id="lcaoZeta" type="range" min="0.5" max="2.5" step="0.05" value="1" /></label>
+          <label>isovalue <input id="lcaoThreshold" type="range" min="0.05" max="0.55" step="0.01" value="0.22" /></label>
+        </section>
+
+        <section class="panel" id="panel-huckel">
+          <label>atoms <input id="huckelAtoms" type="range" min="2" max="10" step="1" value="4" /></label>
+          <label>alpha <input id="huckelAlpha" type="range" min="-2" max="2" step="0.1" value="0" /></label>
+          <label>beta <input id="huckelBeta" type="range" min="-3" max="-0.2" step="0.1" value="-1" /></label>
+        </section>
+
+        <section class="panel" id="panel-functional">
+          <label>rho <input id="rho" type="range" min="0" max="1.2" step="0.01" value="0.08" /></label>
+          <p class="note">Teaching-only local exchange: no correlation, gradients, spin, or self-consistency.</p>
+        </section>
+
+        <section class="plot-stack" aria-label="Scientific plots">
+          <div>
+            <div class="plot-title" id="plotTitleA">Radial function</div>
+            <canvas id="plotA"></canvas>
+          </div>
+          <div>
+            <div class="plot-title" id="plotTitleB">Angular function</div>
+            <canvas id="plotB"></canvas>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+

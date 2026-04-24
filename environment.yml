@@ -1,0 +1,12 @@
+name: qm-lecture
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - pytest
+  - fastapi
+  - uvicorn
+  - pyscf
+
