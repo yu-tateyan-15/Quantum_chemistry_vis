@@ -44,6 +44,62 @@ Then open:
 http://127.0.0.1:8000
 ```
 
+Stop the server with `Ctrl-C` in the terminal.
+
+## Use from GitHub
+
+After this project is pushed to GitHub, other users can run it locally with:
+
+```bash
+git clone <repository-url>
+cd Quantum_chemistry
+PYTHONPATH=app/backend python3 -m qm_orbitals.server
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000
+```
+
+No `pip install`, `npm install`, or conda environment is required for the current
+AO-only prototype.
+
+## Publish to GitHub
+
+This repository is already initialized locally with commits. To publish it:
+
+1. Create an empty repository on GitHub.
+2. Copy the new repository URL.
+3. Add the remote from this local repository.
+4. Push the `main` branch.
+
+Example with SSH:
+
+```bash
+git remote add origin git@github.com:<owner>/<repo>.git
+git push -u origin main
+```
+
+Example with HTTPS:
+
+```bash
+git remote add origin https://github.com/<owner>/<repo>.git
+git push -u origin main
+```
+
+Check that the remote is set:
+
+```bash
+git remote -v
+```
+
+Important: this app uses a small Python local server for `/api/orbital` and
+`/api/radial`. GitHub Pages cannot run that Python backend directly. GitHub is
+currently suitable for sharing the source code; users should clone and run the
+local server. A later static-only build or hosted backend would be needed for a
+one-click public web page.
+
 ## Test
 
 ```bash
