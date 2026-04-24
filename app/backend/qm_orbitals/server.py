@@ -51,8 +51,8 @@ class LectureUiHandler(SimpleHTTPRequestHandler):
                 n = _int(query, "n", 2)
                 l = _int(query, "l", 1)
                 z_eff = _float(query, "z_eff", 1.0)
-                r_max = max(8.0, float(n * n) * 2.8 / z_eff)
-                r_values = [r_max * i / 160 for i in range(161)]
+                r_max = 50.0
+                r_values = [r_max * i / 240 for i in range(241)]
                 payload = radial_distribution(n, l, r_values, z_eff)
             else:
                 self._send_json({"error": f"unknown endpoint: {path}"}, status=404)

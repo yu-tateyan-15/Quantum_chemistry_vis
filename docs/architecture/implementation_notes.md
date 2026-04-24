@@ -8,6 +8,7 @@ Scientific assumptions are explicit and intentionally limited:
 
 - hydrogenic orbitals are one-electron textbook orbitals
 - the two-electron display is an independent closed-shell pair using a one-electron density
+- radial and angular plots are normalized to fixed comparison scales in the UI
 
 ## Why there is no global install step
 
@@ -34,6 +35,11 @@ Code:
 - `radial_wavefunction`: `R_nl`
 - `real_spherical_harmonic`: real chemistry-style `Y_lm`
 - `orbital_value`: full `psi_nlm`
+
+UI:
+
+- radial plot shows `R_nl(r) / max|R_nl|` on fixed axes
+- angular plot shows `Y_l^m / max|Y_l^m|` on a fixed polar scale
 
 ### Two-electron display
 

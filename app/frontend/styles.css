@@ -84,7 +84,7 @@ select {
   margin: 0 0 8px;
   color: var(--green);
   font-size: 13px;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .formula-strip {
@@ -109,6 +109,11 @@ select {
 .math sup {
   font-size: 0.76em;
   line-height: 0;
+}
+
+.formula-note.math,
+.formula-strip.math {
+  word-spacing: 0.08em;
 }
 
 .math-note {
@@ -183,7 +188,14 @@ label {
   gap: 7px;
   color: var(--muted);
   font-size: 13px;
-  text-transform: uppercase;
+  text-transform: none;
+}
+
+.language-control {
+  grid-template-columns: 1fr 140px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
 }
 
 input[type="number"] {
@@ -244,7 +256,7 @@ input[type="range"] {
   margin-bottom: 7px;
   color: var(--muted);
   font-size: 13px;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .formula-note {

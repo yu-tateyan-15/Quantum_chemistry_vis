@@ -8,6 +8,67 @@ const state = {
   lastY: 0,
   opacity: 0.72,
   electronCount: 1,
+  language: "en",
+};
+
+const RADIAL_X_DOMAIN = [0, 50];
+const NORMALIZED_Y_DOMAIN = [-1, 1];
+
+const TEXT = {
+  en: {
+    language: "Language",
+    electrons: "electrons",
+    isovalue: "isovalue",
+    opacity: "opacity",
+    resolution: "resolution",
+    autoRotate: "auto rotate",
+    radialFunction: "Radial function",
+    angularFunction: "Angular function",
+    hydrogenicModel: "hydrogenic real orbital",
+    twoElectronModel: "two-electron independent pair",
+    densityDisplay: "density display",
+    radialNodes: "radial nodes",
+    angularNodes: "angular nodes",
+    samples: "samples",
+    allowed: "Allowed",
+    electronOne: "1 e",
+    electronTwo: "2 e pair",
+    notation: "Notation",
+    radialDefinition:
+      "<var>r</var>: scalar radius; <var>R</var><sub>nl</sub>: radial function. The plotted vertical scale is <var>R</var><sub>nl</sub>(<var>r</var>)/max|<var>R</var><sub>nl</sub>|.",
+    angularDefinition:
+      "<var>Y</var><sub>l</sub><sup>m</sup>: angular function. The angular plot uses <var>Y</var><sub>l</sub><sup>m</sup>/max|<var>Y</var><sub>l</sub><sup>m</sup>| for a fixed comparison scale.",
+    caseDefinition: "Uppercase letters name functions or constants; lowercase letters name coordinates or quantum indices.",
+    polynomialDefinition: "L: associated Laguerre polynomial; P: associated Legendre polynomial; N: normalization constant.",
+    angularSlice: "angular slice: 0..2pi",
+  },
+  ja: {
+    language: "言語",
+    electrons: "電子数",
+    isovalue: "等値面しきい値",
+    opacity: "透明度",
+    resolution: "解像度",
+    autoRotate: "自動回転",
+    radialFunction: "動径関数",
+    angularFunction: "角度関数",
+    hydrogenicModel: "水素型実軌道",
+    twoElectronModel: "2電子独立粒子近似",
+    densityDisplay: "密度表示",
+    radialNodes: "動径節",
+    angularNodes: "角度節",
+    samples: "表示点",
+    allowed: "許容値",
+    electronOne: "1電子",
+    electronTwo: "2電子対",
+    notation: "記号",
+    radialDefinition:
+      "<var>r</var>: 半径座標; <var>R</var><sub>nl</sub>: 動径関数。縦軸は比較用に <var>R</var><sub>nl</sub>(<var>r</var>)/max|<var>R</var><sub>nl</sub>| で固定しています。",
+    angularDefinition:
+      "<var>Y</var><sub>l</sub><sup>m</sup>: 角度関数。角度プロットは比較用に <var>Y</var><sub>l</sub><sup>m</sup>/max|<var>Y</var><sub>l</sub><sup>m</sup>| で固定しています。",
+    caseDefinition: "大文字は関数または定数、小文字は座標または量子数の添字を表します。",
+    polynomialDefinition: "L: 随伴 Laguerre 多項式; P: 随伴 Legendre 多項式; N: 規格化定数。",
+    angularSlice: "角度断面: 0..2pi",
+  },
 };
 
 const sceneCanvas = document.querySelector("#sceneCanvas");
@@ -29,6 +90,7 @@ const controls = {
   aoN: document.querySelector("#aoN"),
   aoL: document.querySelector("#aoL"),
   aoM: document.querySelector("#aoM"),
+  languageSelect: document.querySelector("#languageSelect"),
   electronCount: document.querySelector("#electronCount"),
   aoZeff: document.querySelector("#aoZeff"),
   aoThreshold: document.querySelector("#aoThreshold"),
@@ -40,6 +102,8 @@ const controls = {
 for (const input of Object.values(controls)) {
   input.addEventListener("input", () => {
     state.opacity = Number(controls.opacity.value);
+    state.language = controls.languageSelect.value;
+    applyLanguage();
     refreshDebounced();
   });
 }
@@ -88,32 +152,37 @@ async function refreshAo() {
     state.points = orbital.points;
     state.extent = orbital.extent;
     state.electronCount = electronCount;
-    modelLabel.textContent = electronCount === 1 ? "hydrogenic real orbital" : "two-electron independent pair";
-    viewTitle.textContent = electronCount === 1 ? `${n}${orbitalLetter(l)} m=${m}` : `2e ${n}${orbitalLetter(l)} pair`;
+    const text = TEXT[state.language];
+    modelLabel.textContent = electronCount === 1 ? text.hydrogenicModel : text.twoElectronModel;
+    viewTitle.textContent = electronCount === 1 ? `${n}${orbitalLetter(l)} m_l=${m}` : `2e ${n}${orbitalLetter(l)} pair`;
 
     formulaStrip.innerHTML =
       electronCount === 1
         ? mathAoFormula()
-        : `${mathTwoElectronFormula()} <span class="math-note">density display</span>`;
+        : `${mathTwoElectronFormula()} <span class="math-note">${text.densityDisplay}</span>`;
     formulaA.innerHTML = mathRadialFormula();
     formulaB.innerHTML = mathAngularFormula(m);
     definitionBox.innerHTML = mathDefinitions();
 
     metrics.innerHTML = [
-      metric(orbital.quantum_numbers.radial_nodes, "radial nodes"),
-      metric(orbital.quantum_numbers.angular_nodes, "angular nodes"),
-      metric(orbital.points.length, "samples"),
-      metric(zEff.toFixed(2), "Zeff"),
+      metric(orbital.quantum_numbers.radial_nodes, text.radialNodes),
+      metric(orbital.quantum_numbers.angular_nodes, text.angularNodes),
+      metric(orbital.points.length, text.samples),
+      metric(zEff.toFixed(2), "Z_eff"),
     ].join("");
 
+    const radialValues = radial.map((point) => point.radial);
+    const radialScale = Math.max(...radialValues.map((value) => Math.abs(value)), 1e-12);
     drawLinePlot({
       ctx: plotACtx,
       canvas: plotA,
       xs: radial.map((point) => point.r),
-      ys: radial.map((point) => point.radial),
+      ys: radialValues.map((value) => value / radialScale),
       color: "#007d7b",
       xLabel: "r / a0",
-      yLabel: "R_nl(r)",
+      yLabel: "R_nl(r) / max|R_nl|",
+      xDomain: RADIAL_X_DOMAIN,
+      yDomain: NORMALIZED_Y_DOMAIN,
     });
     drawAngularPlot(l, m);
     drawScene();
@@ -184,13 +253,15 @@ function project(point, width, height) {
   };
 }
 
-function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel }) {
+function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel, xDomain, yDomain }) {
   resizeCanvas(canvas, ctx);
   const width = canvas.width;
   const height = canvas.height;
   ctx.clearRect(0, 0, width, height);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
+  const minX = xDomain ? xDomain[0] : Math.min(...xs);
+  const maxX = xDomain ? xDomain[1] : Math.max(...xs);
+  const minY = yDomain ? yDomain[0] : Math.min(...ys);
+  const maxY = yDomain ? yDomain[1] : Math.max(...ys);
   const padLeft = 42;
   const padRight = 18;
   const padTop = 14;
@@ -217,8 +288,9 @@ function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel }) {
   ctx.lineWidth = 2;
   ctx.beginPath();
   ys.forEach((y, i) => {
-    const xPos = padLeft + (plotWidth * i) / (ys.length - 1);
+    const xPos = padLeft + ((xs[i] - minX) / Math.max(1e-12, maxX - minX)) * plotWidth;
     const yPos = height - padBottom - ((y - minY) / Math.max(1e-12, maxY - minY)) * plotHeight;
+    if (xs[i] < minX || xs[i] > maxX) return;
     if (i === 0) ctx.moveTo(xPos, yPos);
     else ctx.lineTo(xPos, yPos);
   });
@@ -232,8 +304,10 @@ function drawLinePlot({ ctx, canvas, xs, ys, color, xLabel, yLabel }) {
   ctx.rotate(-Math.PI / 2);
   ctx.fillText(yLabel, 0, 0);
   ctx.restore();
-  ctx.fillText(xs[0].toFixed(1), padLeft - 10, height - 10);
-  ctx.fillText(xs[xs.length - 1].toFixed(1), width - padRight - 24, height - 10);
+  ctx.fillText(minX.toFixed(1), padLeft - 10, height - 10);
+  ctx.fillText(maxX.toFixed(1), width - padRight - 28, height - 10);
+  ctx.fillText(maxY.toFixed(1), padLeft + 4, padTop + 10);
+  ctx.fillText(minY.toFixed(1), padLeft + 4, height - padBottom - 4);
 }
 
 function drawAngularPlot(l, m) {
@@ -269,7 +343,7 @@ function drawAngularPlot(l, m) {
 
   plotBCtx.fillStyle = "#17201d";
   plotBCtx.font = "12px Georgia";
-  plotBCtx.fillText("angular slice: 0..2pi", 14, height - 12);
+  plotBCtx.fillText(TEXT[state.language].angularSlice, 14, height - 12);
   plotBCtx.fillText(`phi0=${formatAngle(phi0)}`, width - 88, height - 12);
 }
 
@@ -351,7 +425,7 @@ function normalizeQuantumInputs() {
   const m = clampInt(controls.aoM.value, -l, l);
   controls.aoM.value = String(m);
   const allowedM = Array.from({ length: 2 * l + 1 }, (_, index) => formatSigned(index - l)).join(", ");
-  quantumRule.textContent = `Allowed: n=${n}; l=0..${n - 1}; m_l in {${allowedM}}`;
+  quantumRule.innerHTML = `${TEXT[state.language].allowed}: n=${n}; l=0..${n - 1}; m<sub>l</sub> in {${allowedM}}`;
   return { n, l, m };
 }
 
@@ -364,26 +438,38 @@ function mathTwoElectronFormula() {
 }
 
 function mathRadialFormula() {
-  return `R<sub>n&ell;</sub>(r) = N e<sup>-&rho;/2</sup>&rho;<sup>&ell;</sup>L<sub>n-&ell;-1</sub><sup>2&ell;+1</sup>(&rho;), &rho; = 2Z<sub>eff</sub>r/n`;
+  return `R<sub>nl</sub>(r) = N&nbsp;e<sup>-&rho;/2</sup>&nbsp;&rho;<sup>l</sup>&nbsp;L<sub>n-l-1</sub><sup>2l+1</sup>(&rho;), &rho; = 2Z<sub>eff</sub>r/n`;
 }
 
 function mathAngularFormula(m) {
   if (m < 0) {
-    return `Y<sub>&ell;m</sub><sup>real</sup>(&theta;,&phi;) = &radic;2 N P<sub>&ell;</sub><sup>|m|</sup>(cos&nbsp;&theta;) sin(|m|&phi;)`;
+    return `Y<sub>l</sub><sup>m,real</sup>(&theta;,&phi;) = &radic;2 N P<sub>l</sub><sup>|m|</sup>(cos&nbsp;&theta;) sin(|m|&phi;)`;
   }
   if (m > 0) {
-    return `Y<sub>&ell;m</sub><sup>real</sup>(&theta;,&phi;) = &radic;2 N P<sub>&ell;</sub><sup>m</sup>(cos&nbsp;&theta;) cos(m&phi;)`;
+    return `Y<sub>l</sub><sup>m,real</sup>(&theta;,&phi;) = &radic;2 N P<sub>l</sub><sup>m</sup>(cos&nbsp;&theta;) cos(m&phi;)`;
   }
-  return `Y<sub>&ell;0</sub>(&theta;) = N P<sub>&ell;</sub>(cos&nbsp;&theta;)`;
+  return `Y<sub>l</sub><sup>0</sup>(&theta;) = N P<sub>l</sub>(cos&nbsp;&theta;)`;
 }
 
 function mathDefinitions() {
+  const text = TEXT[state.language];
   return [
-    `<b>Notation</b>`,
-    `<span><var>r</var>: scalar radius; <var>R</var><sub>n&ell;</sub>: radial function.</span>`,
-    `<span><var>Y</var><sub>&ell;</sub><sup>m</sup>: angular function; uppercase means a function, lowercase means a coordinate or index.</span>`,
-    `<span><var>L</var>: associated Laguerre polynomial; <var>P</var>: associated Legendre polynomial; <var>N</var>: normalization constant.</span>`,
+    `<b>${text.notation}</b>`,
+    `<span>${text.radialDefinition}</span>`,
+    `<span>${text.angularDefinition}</span>`,
+    `<span>${text.caseDefinition}</span>`,
+    `<span>${text.polynomialDefinition}</span>`,
   ].join("");
+}
+
+function applyLanguage() {
+  const text = TEXT[state.language];
+  document.documentElement.lang = state.language;
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = text[element.dataset.i18n];
+  });
+  controls.electronCount.options[0].textContent = text.electronOne;
+  controls.electronCount.options[1].textContent = text.electronTwo;
 }
 
 function metric(value, label) {

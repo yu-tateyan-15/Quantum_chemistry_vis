@@ -15,6 +15,8 @@ Included:
 - independent one-electron and two-electron closed-shell displays
 - quantum number validation and node counts
 - radial function samples
+- fixed-scale normalized radial and angular plots for comparison
+- English/Japanese UI text switching
 - 3D orbital point-cloud visualization
 - static browser UI served by a local Python server
 
